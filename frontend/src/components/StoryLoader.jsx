@@ -1,44 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 function StoryGame({ story, onNewStory }) {
-    const [currentNodeId, setCurrentNodeId] = useState(null);
-    const [currentNode, setCurrentNode] = useState(null)
-    const [options, setOptions] = useState([])
-    const [isEnding, setIsEnding] = useState(false)
-    const [isWinningEnding, setIsWinningEnding] = useState(false)
-
-    useEffect(() => {
-        if (story && story.root_node) {
-            const rootNodeId = story.root_node.id
-            setCurrentNodeId(rootNodeId)
-        }
-    }, [story])
-
-    useEffect(() => {
-        if (currentNodeId && story && story.all_nodes) {
-            const node = story.all_nodes[currentNodeId]
-
-            setCurrentNode(node)
-            setIsEnding(node.is_ending)
-            setIsWinningEnding(node.is_winning_endig)
-
-            if (!node.is_ending && node.options && node.options.length > 0) {
-                setOptions(node.options)
-            } else {
-                setOptions([])
-            }
-        }
-    }, [currentNodeId, story])
-
+    const [selectedNodeId, setSelectedNodeId] = useState(null);
+    const rootNodeId = story?.root_node?.id ?? null
+    const currentNodeId = selectedNodeId ?? rootNodeId
+    const currentNode = currentNodeId && story?.all_nodes
+        ? story.all_nodes[currentNodeId]
+        : null
+    const options = currentNode && !currentNode.is_ending
+        ? currentNode.options ?? []
+        : []
+    const isEnding = currentNode?.is_ending ?? false
+    const isWinningEnding = currentNode?.is_winning_ending ?? false
 
     const chooseOption = (optionId) => {
-        setCurrentNodeId(optionId)
+        setSelectedNodeId(optionId)
     }
 
     const restartStory = () => {
-        if (story && story.root_node) {
-            setCurrentNodeId(story.root_node.id)
-        }
+        setSelectedNodeId(rootNodeId)
     }
 
     return <div className="story-game">

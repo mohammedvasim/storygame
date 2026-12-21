@@ -32,5 +32,3 @@ cache:
   paths:
     - '/root/.npm/**/*'
     - '/root/.cache/uv/**/*'
-    
-- npm --prefix frontend run lint || echo "Lint failed, continuing"
