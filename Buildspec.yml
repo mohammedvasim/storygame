@@ -1,0 +1,34 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - pip install uv
+      # uv downloads Python 3.14 if the image doesn't have it
+      - uv sync --locked --directory backend --python 3.14
+      - npm --prefix frontend ci
+
+  pre_build:
+    commands:
+      - npm --prefix frontend run lint
+      # basic syntax check for the backend
+      - uv run --directory backend python -m compileall -q -x '\.venv' .
+
+  build:
+    commands:
+      - npm --prefix frontend run build
+
+artifacts:
+  files:
+    - 'backend/**/*'
+    - 'frontend/dist/**/*'
+  exclude-paths:
+    - 'backend/.venv/**/*'
+    - 'backend/**/__pycache__/**/*'
+
+cache:
+  paths:
+    - '/root/.npm/**/*'
+    - '/root/.cache/uv/**/*'
